@@ -23,10 +23,10 @@ public class Util{
     //mabe be able to be mutable in the furture
     public static UTMZone defaultUTMZone = new UTMZone(11, 'U');
     public static ThreeTMZone defaultThreeTMZone = new ThreeTMZone(117, 'W');
+    public static ThreeTMZone defaultThreeTMZone = new ThreeTMZone(117, 'W');
     public static HorizontalDatum defaultHorizontalDatum = HorizontalDatum.NAD83;
     public static VerticalDatum defaultVerticalDatum = VerticalDatum.CGVD2013;
-    public static char defaultLatDirction = 'N';
-    public static char defaultLonDirction = 'W';
+
 }
 
 
@@ -143,6 +143,19 @@ class DMS{
 //#################################Coordinates and stuff#################################################################
 //#######################################################################################################################
 
+class LatLonHemi{
+    char latDirection;
+    char lonDirection;
+
+    public LatLonHemi(char latDirection, char lonDirection){
+        this.latDirection = latDirection;
+        this.lonDirection = lonDirection;
+    }
+
+    public toString(){
+        return String.valueOf(latDirection) + String.valueOf(lonDirection);
+    }
+}
 //Stroes int and char representing UTM zone
 class UTMZone{
     int latZone;  // 1 - 60
@@ -173,28 +186,37 @@ class ThreeTMZone{
 }
 
 //three coordinate systems all implemeting Coor
-sealed interface Coor 
-    permits Latlon, UTM, ThreeTM{
-    
+//the common reference coordinate type will be LatLon, therefore each coordinate system
+//must be able to convert to LatLon and be converted from LatLon 
+interface Coor {
+    // LatLon toLatLon();
+    // Coor fromLatLon(LatLon from);
 }
 
-final class Latlon implements Coor{
-    char latDirection = Util.defaultLatDirction;
-    char lonDirection = Util.defaultLonDirction;
+class LatLon implements Coor{
+    latLonHemi = defaultLatLonHemi;
     DMS lat;
     DMS lon;
     HorizontalDatum datum = Util.defaultHorizontalDatum;
 
-    public Latlon(DMS lat, DMS lon){
+    public LatLon(DMS lat, DMS lon){
         this.lat = lat;
         this.lon = lon;
     }
 
-    public Latlon(DMS lat, DMS lon, HorizontalDatum datum){
+    public LatLon(DMS lat, DMS lon, HorizontalDatum datum){
         this.lat = lat;
         this.lon = lon;
         this.datum = datum;
     }
+
+    public LatLon(DMS lat, DMS lon, LatLonHemi hemi){
+        this.lat = lat;
+        this.lon = lon;
+        this.latLonHemi = hemi;
+    }
+
+    
 }
 
 final class UTM implements Coor{
@@ -220,9 +242,10 @@ final class UTM implements Coor{
         this.northing = northing;
 
     }
+
 }
 
-final class ThreeTM implements Coor{
+class ThreeTM implements Coor{
 
     ThreeTMZone zone = Util.defaultThreeTMZone;
     double easting;
@@ -240,12 +263,62 @@ final class ThreeTM implements Coor{
         this.datum = datum;
     }
 
+    public ThreeTM(double easting, double northing, ThreeTMZone zone){
+        this.easting = easting;
+        this.northing = northing;
+        this.zone = zone;
+    }
+
 }
-/*
-class Point{
 
-    public Point(String name, Coor coordinates, Elev elev, String desc){
 
+class Elev{
+    double elev;
+    VerticalDatum datum = defaultVerticalDatum;
+
+    public Elev(double elev){
+        this.elev = elev;
+    }
+
+    public Elev(double elev, VerticalDatum datum){
+        this.elev = elev;
+        this.datum = datu,;
+    }
+
+    public String toString(){
+        return String.valueOf(elev);
     }
 }
-*/
+class Point{
+
+    String name;
+    Coor coordinates;
+    Elev elev;
+    String desc;
+    public Point(String name, Coor coordinates, Elev elev, String desc){
+        this.name = name;
+        this.coordinates = coordinates;
+        this.elev = elev;
+        this.desc = desc;
+    }
+
+    public Point(String name, Coor coordinates, double elev, String desc){
+        this.name = name;
+        this.coordinates = coordinates;
+        this.elev = new Elev(elev);
+        this.desc = desc;
+    }
+
+    private String getNextPointName(){
+        String nums = "";
+        try{
+            nums = Integer.parseInt(this.name);
+            return String.valueOf(nums++);
+        } catch(NumberFormatException e){
+            String out = this.name;
+            
+
+        } 
+        
+    }
+}
